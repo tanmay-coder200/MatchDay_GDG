@@ -1,0 +1,360 @@
+# ============================================
+# SECURITY & SENSITIVE DATA
+# ============================================
+
+# Environment variables (CRITICAL - Contains API keys, secrets, tokens)
+.env
+.env.*
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+.env.staging
+.env.staging.local
+*.env
+*.env.local
+*.env.*.local
+
+# API Keys and Secrets
+**/secrets/
+**/secrets.json
+**/secrets.yaml
+**/secrets.yml
+**/api-keys.json
+**/credentials.json
+**/credentials.yaml
+**/credentials.yml
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cert
+*.secret
+*.token
+*secret*
+*key*
+*credential*
+*password*
+
+# Configuration files that might contain secrets
+config.local.json
+config.local.js
+config.local.ts
+config.production.json
+config.production.js
+config.production.ts
+**/config/secrets.*
+**/config/local.*
+
+# ============================================
+# BUILD & DISTRIBUTION
+# ============================================
+
+# Build outputs
+dist
+dist-ssr
+build
+out
+.next
+.nuxt
+.output
+.cache
+
+# Production builds (may contain sensitive data)
+*.production.js
+*.production.js.map
+*.production.css
+*.production.css.map
+
+# ============================================
+# DEPENDENCIES
+# ============================================
+
+node_modules
+.pnp
+.pnp.js
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# ============================================
+# LOGS & DEBUGGING
+# ============================================
+
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.log.*
+debug.log
+error.log
+combined.log
+
+# ============================================
+# CACHE & TEMPORARY FILES
+# ============================================
+
+# Cache directories
+.cache
+.parcel-cache
+.eslintcache
+.stylelintcache
+.turbo
+.vite
+.npm
+.yarn/cache
+*.tsbuildinfo
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================
+# IDE & EDITOR FILES
+# ============================================
+
+# VSCode
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains IDEs
+.idea
+*.iml
+*.iws
+*.ipr
+out
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*.swn
+*~
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ============================================
+# OS-SPECIFIC FILES
+# ============================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.directory
+.Trash-*
+.nfs*
+
+# ============================================
+# DATABASE & DATA FILES
+# ============================================
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+*.mdb
+*.accdb
+*.fdb
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+*.save
+*_backup
+*_backup_*
+
+# ============================================
+# TESTING & COVERAGE
+# ============================================
+
+# Test coverage
+coverage
+*.lcov
+.nyc_output
+.coverage
+htmlcov
+.pytest_cache
+
+# Test results
+test-results
+playwright-report
+test-results.xml
+junit.xml
+
+# ============================================
+# MISC
+# ============================================
+
+# Local development files
+*.local
+.local
+local.json
+local.js
+local.ts
+
+# Package manager lock files (optional - uncomment if needed)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# TypeScript
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional stylelint cache
+.stylelintcache
+
+# Microbundle cache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variable files
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# Stores VSCode versions used for testing VSCode extensions
+.vscode-test
+
+# yarn v2
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# ============================================
+# PROJECT-SPECIFIC
+# ============================================
+
+# Supabase local files (if using Supabase CLI)
+.supabase
+
+# Firebase
+.firebase
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# PWA files
+sw.js
+sw.js.map
+workbox-*.js
+workbox-*.js.map
+
+# Source maps (may contain source code)
+*.map
+!public/*.map
+
+# ============================================
+# SECURITY SCAN RESULTS
+# ============================================
+
+# Security scan reports
+security-report.*
+vulnerability-report.*
+*.security
+*.vuln
+
+# ============================================
+# BACKUP & ARCHIVE
+# ============================================
+
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+*.gz
+
+# ============================================
+# SENSITIVE USER DATA
+# ============================================
+
+# User data backups
+user-data-backup.*
+localStorage-backup.*
+session-backup.*
+
+# Analytics and tracking (if contains user data)
+analytics-data.*
+tracking-data.*
