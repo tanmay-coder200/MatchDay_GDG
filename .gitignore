@@ -314,6 +314,8 @@ tsconfig.tsbuildinfo
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+firebase-config.js
+firebase.config.js
 
 # PWA files
 sw.js

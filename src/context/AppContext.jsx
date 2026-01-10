@@ -22,66 +22,94 @@ export const AppProvider = ({ children }) => {
 
   // Real-time listener for Firebase posts
   useEffect(() => {
-    let postsQuery;
-    try {
-      postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"));
-    } catch (error) {
-      console.error("Error creating query:", error);
-      // If query fails (e.g., no index), try without orderBy
-      postsQuery = collection(db, "posts");
+    // Check if db is available before trying to use it
+    if (!db) {
+      console.warn("Firebase Firestore not initialized. Using mock data.");
+      setPosts(mockPosts);
+      setIsLoading(false);
+      return;
     }
-    
-    const unsubscribe = onSnapshot(
-      postsQuery,
-      (snapshot) => {
-        const firebasePosts = snapshot.docs.map((doc) => {
-          const data = doc.data();
-          // Convert Firestore Timestamp to ISO string
-          let createdAt = data.createdAt;
-          if (createdAt && createdAt.toDate) {
-            createdAt = createdAt.toDate().toISOString();
-          } else if (createdAt && typeof createdAt === 'object' && createdAt.seconds) {
-            // Handle Timestamp object
-            createdAt = new Date(createdAt.seconds * 1000).toISOString();
-          } else if (!createdAt) {
-            createdAt = new Date().toISOString();
-          }
-          
-          // Ensure gameTime is also properly formatted
-          let gameTime = data.gameTime;
-          if (gameTime && gameTime.toDate) {
-            gameTime = gameTime.toDate().toISOString();
-          } else if (gameTime && typeof gameTime === 'object' && gameTime.seconds) {
-            gameTime = new Date(gameTime.seconds * 1000).toISOString();
-          }
-          
-          return {
-            id: doc.id,
-            ...data,
-            createdAt,
-            gameTime: gameTime || data.gameTime,
-          };
-        });
-        
-        // Sort by createdAt if orderBy didn't work
-        firebasePosts.sort((a, b) => {
-          const timeA = new Date(a.createdAt || 0).getTime();
-          const timeB = new Date(b.createdAt || 0).getTime();
-          return timeB - timeA;
-        });
-        
-        setPosts(firebasePosts);
-        setIsLoading(false);
-      },
-      (error) => {
-        console.error("Error fetching posts:", error);
-        // Fallback to mock data if Firebase fails
-        setPosts(mockPosts);
-        setIsLoading(false);
-      }
-    );
 
-    return () => unsubscribe();
+    let postsQuery;
+    let unsubscribe;
+    
+    try {
+      try {
+        postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      } catch (queryError) {
+        console.warn("Error creating query with orderBy:", queryError);
+        // If query fails (e.g., no index), try without orderBy
+        postsQuery = collection(db, "posts");
+      }
+      
+      unsubscribe = onSnapshot(
+        postsQuery,
+        (snapshot) => {
+          try {
+            const firebasePosts = snapshot.docs.map((doc) => {
+              const data = doc.data();
+              // Convert Firestore Timestamp to ISO string
+              let createdAt = data.createdAt;
+              if (createdAt && createdAt.toDate) {
+                createdAt = createdAt.toDate().toISOString();
+              } else if (createdAt && typeof createdAt === 'object' && createdAt.seconds) {
+                // Handle Timestamp object
+                createdAt = new Date(createdAt.seconds * 1000).toISOString();
+              } else if (!createdAt) {
+                createdAt = new Date().toISOString();
+              }
+              
+              // Ensure gameTime is also properly formatted
+              let gameTime = data.gameTime;
+              if (gameTime && gameTime.toDate) {
+                gameTime = gameTime.toDate().toISOString();
+              } else if (gameTime && typeof gameTime === 'object' && gameTime.seconds) {
+                gameTime = new Date(gameTime.seconds * 1000).toISOString();
+              }
+              
+              return {
+                id: doc.id,
+                ...data,
+                createdAt,
+                gameTime: gameTime || data.gameTime,
+              };
+            });
+            
+            // Sort by createdAt if orderBy didn't work
+            firebasePosts.sort((a, b) => {
+              const timeA = new Date(a.createdAt || 0).getTime();
+              const timeB = new Date(b.createdAt || 0).getTime();
+              return timeB - timeA;
+            });
+            
+            setPosts(firebasePosts);
+            setIsLoading(false);
+          } catch (parseError) {
+            console.error("Error parsing Firebase posts:", parseError);
+            setPosts(mockPosts);
+            setIsLoading(false);
+          }
+        },
+        (error) => {
+          console.error("Error fetching posts from Firebase:", error);
+          // Fallback to mock data if Firebase fails
+          setPosts(mockPosts);
+          setIsLoading(false);
+        }
+      );
+    } catch (initError) {
+      console.error("Error initializing Firebase listener:", initError);
+      // Fallback to mock data
+      setPosts(mockPosts);
+      setIsLoading(false);
+      return;
+    }
+
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
   }, []);
 
   useEffect(() => {

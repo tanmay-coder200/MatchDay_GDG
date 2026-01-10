@@ -1,27 +1,82 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
+import { getAnalytics, isSupported } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
-// Your web app's Firebase configuration
+// Your web app's Firebase configuration from environment variables
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyBnfEBo8qOiwQpB7fEcD2C4CTAntsRbOi4",
-  authDomain: "finalmatch-a9b3f.firebaseapp.com",
-  projectId: "finalmatch-a9b3f",
-  storageBucket: "finalmatch-a9b3f.firebasestorage.app",
-  messagingSenderId: "960173038930",
-  appId: "1:960173038930:web:4e5d57cd1b2512cfda2e8b",
-  measurementId: "G-GLB8NB5YM5",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-const db = getFirestore(app);
-const auth = getAuth(app);
+// Validate and initialize Firebase
+// Note: Environment variables are replaced at build time by Vite
+// If not set during build, they will be undefined but that's handled gracefully
+let app = null;
+let db = null;
+let auth = null;
+
+try {
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+    if (typeof window !== "undefined") {
+      // Only log warning in browser (runtime), not during build
+      console.warn(
+        "⚠️ Missing Firebase configuration. Using local mock data.\n" +
+        "To enable Firebase, set VITE_FIREBASE_API_KEY and VITE_FIREBASE_PROJECT_ID environment variables.\n" +
+        "Check ENV_SETUP.md for instructions."
+      );
+    }
+    // Don't initialize Firebase if config is missing - AppContext will use mock data
+  } else {
+    // Initialize Firebase with actual config
+    app = initializeApp(firebaseConfig);
+    // Initialize Firestore and Auth only if app was successfully initialized
+    db = getFirestore(app);
+    auth = getAuth(app);
+  }
+} catch (error) {
+  // If Firebase initialization fails, log error but continue
+  // AppContext will handle fallback to mock data
+  if (typeof window !== "undefined") {
+    console.error("Firebase initialization error:", error);
+    console.warn("App will continue with local mock data only. Check your Firebase configuration.");
+  }
+  // Don't initialize Firebase - app will use mock data
+  app = null;
+  db = null;
+  auth = null;
+}
+
+// Initialize Analytics only in browser environment (SSR/build safe)
+// Only initialize if app was successfully created
+let analytics = null;
+if (typeof window !== "undefined" && app) {
+  try {
+    isSupported()
+      .then((supported) => {
+        if (supported && app) {
+          analytics = getAnalytics(app);
+        }
+      })
+      .catch(() => {
+        // Analytics not supported or failed to initialize - non-critical
+        if (import.meta.env.DEV) {
+          console.warn("Firebase Analytics not available");
+        }
+      });
+  } catch (error) {
+    // Analytics initialization failed - non-critical for app functionality
+    if (import.meta.env.DEV) {
+      console.warn("Firebase Analytics initialization error:", error);
+    }
+  }
+}
 
 export { db, app, analytics, auth };
